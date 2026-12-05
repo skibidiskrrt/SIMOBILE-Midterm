@@ -6,13 +6,23 @@
 
 <ion-content>
   <ion-searchbar [(ngModel)]="searchText" (ionInput)="searchProducts()" placeholder="Search Product"></ion-searchbar>
+  <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+
+  <ion-text color="danger" *ngIf="errorMessage">
+    <p>{{ errorMessage }}</p>
+  </ion-text>
+
+  <ion-text *ngIf="!loading && !errorMessage && filteredProducts.length === 0">
+  <p style="text-align: center;">Product not found</p>
+  
+</ion-text>
   <ion-list>
     <ion-item-sliding *ngFor="let product of filteredProducts">
       <ion-item>
         <ion-thumbnail slot="start">
           <img [src]="product.image || 'assets/icon/favicon.png'" [alt]="product.name">
         </ion-thumbnail>
-        <ion-label> 
+        <ion-label>
           <h2>{{product.name}}</h2>
 
           <p>Sell Price: Rp. {{product.sellingPrice}}</p>
