@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ThemeMode} from './theme-mode';
 import {Router} from '@angular/router';
 
@@ -8,8 +8,23 @@ import {Router} from '@angular/router';
   styleUrls: ['app.component.scss'],
   standalone: false,
 })
-export class AppComponent {
-  constructor(public thememodeservice: ThemeMode, private router: Router) {}
+export class AppComponent implements OnInit {
+
+  showSplash: boolean = true;
+
+  constructor(public thememodeservice: ThemeMode, private router: Router, private cdr: ChangeDetectorRef) {}
+
+  ngOnInit() {
+    setTimeout(() => {
+      this.showSplash = false;
+
+      if (!navigator.onLine) {
+        this.router.navigate(['/offline']);
+      }
+
+      this.cdr.markForCheck();
+    }, 1500);
+  }
 
   logout(){
     this.router.navigate(['/tabs/profile']);

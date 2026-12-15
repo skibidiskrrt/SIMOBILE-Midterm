@@ -1,5 +1,14 @@
 <ion-app
   [ngStyle]="{'--ion-background-color': thememodeservice.backgroundColor, '--ion-text-color': thememodeservice.textColor, '--ion-item-background': thememodeservice.itemColor}">
+  <div class="splash-screen" *ngIf="showSplash">
+    <img src="icons/icon-192x192.png" alt="SIMOBILE Logo">
+
+    <h1>SIMOBILE</h1>
+    <p>Toko Makmur Jaya</p>
+
+    <ion-spinner name="crescent"></ion-spinner>
+    <span>Loading...</span>
+  </div>
   <ion-menu auto-hide="true" contentId="main-content">
     <ion-header>
       <ion-toolbar>
