@@ -1,4 +1,5 @@
-<ion-app [ngStyle]="{'--ion-background-color': thememodeservice.backgroundColor, '--ion-text-color': thememodeservice.textColor, '--ion-item-background': thememodeservice.itemColor}">
+<ion-app
+  [ngStyle]="{'--ion-background-color': thememodeservice.backgroundColor, '--ion-text-color': thememodeservice.textColor, '--ion-item-background': thememodeservice.itemColor}">
   <ion-menu auto-hide="true" contentId="main-content">
     <ion-header>
       <ion-toolbar>
@@ -17,6 +18,12 @@
           <ion-item routerLink="/about">
             <ion-icon name="information-circle" slot="start"></ion-icon>
             <ion-label>About</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-menu-toggle>
+          <ion-item routerLink="/branches">
+            <ion-icon name="location-outline" slot="start"></ion-icon>
+            <ion-label>Store Branches</ion-label>
           </ion-item>
         </ion-menu-toggle>
         <ion-menu-toggle>
