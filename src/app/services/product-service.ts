@@ -1,91 +1,53 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom, Subject } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { Product } from '../models';
+import { OfflineDbService } from './offline-db-service';
+import { CartService } from './cart-service';
 
-@Service() 
+// NOTE: only GET (+ IndexedDB cache) is implemented here. Yaya adds POST / PUT / DELETE.
+@Service()
 export class ProductService {
-    products: any[] = [
-        {
-  id: 1,
-  name: 'Indomie Goreng',
-  purchasePrice: 2500,
-  sellingPrice: 3500,
-  stock: 20,
-  image: 'https://www.indomie.co.id/Content/Product/indomie-goreng-spesial-plus_big.png'
-},
-{
-  id: 2,
-  name: 'Indomie Soto',
-  purchasePrice: 2500,
-  sellingPrice: 3500,
-  stock: 15,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSP8bEceJbwArC4dnSU5WIB3J3R7_GcVd6vLbddidC9sA&s=10'
-},
-{
-  id: 3,
-  name: 'Prestine 600ml',
-  purchasePrice: 2000,
-  sellingPrice: 3000,
-  stock: 30,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUhsKVGu_r53eKwkHBat6MzGgoZNGtrFoI37QbbMjvXw&s=10'
-},
-{
-  id: 4,
-  name: 'Teh Kotak',
-  purchasePrice: 2500,
-  sellingPrice: 5000,
-  stock: 25,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfHXTvE4KpEY6S4hkcLSL26YXc2f70Bpow6QP60d8grw&s=10'
-},
-{
-  id: 5,
-  name: 'Beng-Beng',
-  purchasePrice: 1500,
-  sellingPrice: 2500,
-  stock: 18,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJDJBxYzkIyGGOPJYY5OwyAR8So6gCIji3oAqB4bNv6g&s=10'
-},
-{
-  id: 6,
-  name: 'Chitato Lite Seaweed',
-  purchasePrice: 7000,
-  sellingPrice: 9000,
-  stock: 12,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS73CibFGXYijgpHz8RKjNLHeFlMzh_ZYGVgsvgkCp_Aw&s=10'
-},
-{
-  id: 7,
-  name: 'Gulaku kuning 1kg',
-  purchasePrice: 15000,
-  sellingPrice: 18000,
-  stock: 10,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJBHYQaKwhMhfH2YpBvv_B07OtTQo-SnTOp_fFJYRgaw&s=10'
-},
-{
-  id: 8,
-  name: 'Minyak Goreng 1L',
-  purchasePrice: 16000,
-  sellingPrice: 19000,
-  stock: 8,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSKcI10zZYP9_AiJbnrpXIlmmd833eVzNvSnBJoph9dQ&s=10'
-},
-{
-  id: 9,
-  name: 'Susu Ultra Milk',
-  purchasePrice: 5000,
-  sellingPrice: 7000,
-  stock: 14,
-  image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMHp6GLoowMoGuJvwASzFVVgevYTK9BA-tFNetpMMf9A&s=10'
-},
-{
-  id: 10,
-  name: 'Minyak Telon My Baby 60 ml',
-  purchasePrice: 15000,
-  sellingPrice: 19000,
-  stock: 16,
-  image: 'https://d2qjkwm11akmwu.cloudfront.net/products/396145_7-8-2023_13-57-27.webp'
-}
-    ];
+    private http = inject(HttpClient);
+    private offlineDb = inject(OfflineDbService);
+    private cartservice = inject(CartService);
 
-    constructor(){
+    products: Product[] = [];
+    fromCache: boolean = false;       // true when the list on screen came from IndexedDB
+    synced = new Subject<void>();     // fired after an automatic sync, so pages can refresh
 
+    constructor() {
+        // auto sync: when the connection comes back, download the products again
+        window.addEventListener('online', () => {
+            this.load().then(() => this.synced.next()).catch(() => { });
+        });
+    }
+
+    // server first; if the request fails, fall back to the IndexedDB cache
+    async load(): Promise<Product[]> {
+        try {
+            const list = await firstValueFrom(this.http.get<Product[]>(environment.apiUrl + '/products.php'));
+            this.products = list.map(p => ({
+                id: Number(p.id),
+                name: p.name,
+                category: p.category,
+                purchasePrice: Number(p.purchasePrice),
+                sellingPrice: Number(p.sellingPrice),
+                stock: Number(p.stock),
+                image: p.image ?? ''
+            }));
+            this.fromCache = false;
+            await this.offlineDb.saveProducts(this.products);
+        } catch (error) {
+            const cached = await this.offlineDb.getProducts();
+            if (cached.length === 0) {
+                throw error;
+            }
+            this.products = cached;
+            this.fromCache = true;
+        }
+        this.cartservice.syncWithProducts(this.products);
+        return this.products;
     }
 }
