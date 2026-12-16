@@ -10,6 +10,30 @@
       <ion-input label="Product Name" labelPlacement="floating" formControlName="name">
       </ion-input>
     </ion-item>
+    <ion-item>
+      <ion-label position="stacked">Product Image</ion-label>
+    </ion-item>
+
+    <ion-item>
+      <ion-input label="Category" labelPlacement="floating" formControlName="category">
+      </ion-input>
+    </ion-item>
+
+    <ion-button expand="block" type="button" (click)="captureImage()">
+      <ion-icon name="camera" slot="start"></ion-icon>
+      Take Photo
+    </ion-button>
+
+    <ion-button expand="block" fill="outline" type="button" (click)="chooseFromGallery()">
+      <ion-icon name="images" slot="start"></ion-icon>
+      Choose from Gallery
+    </ion-button>
+
+    <div *ngIf="imagePreview" style="text-align: center; padding: 10px;">
+      <p>Image Preview</p>
+      <img [src]="imagePreview" alt="Product Preview"
+        style="width: 200px; height: 200px; object-fit: cover; border-radius: 10px;" />
+    </div>
     <ion-text color="danger" *ngIf="productForm.get('name')?.touched && productForm.get('name')?.invalid">
       <p>Name is required</p>
     </ion-text>

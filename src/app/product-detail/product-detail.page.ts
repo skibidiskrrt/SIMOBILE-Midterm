@@ -32,9 +32,15 @@ export class ProductDetailPage implements OnInit {
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    this.product = this.productservice.products.find(
-      product => product.id === id
-    );
+    this.productservice.getProducts().subscribe({
+      next: (data: any) => {
+        this.product = data.find((product: any) => product.id == id);
+        this.cdr.detectChanges();
+      },
+      error: (error: any) => {
+        console.log(error);
+      }
+    });
   }
   async addToCart(product: any) {
     if (this.cartservice.add(product)) {

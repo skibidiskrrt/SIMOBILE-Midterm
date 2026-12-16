@@ -16,6 +16,17 @@
 
 <ion-content>
   <ion-searchbar [(ngModel)]="searchText" (ionInput)="searchProducts()" placeholder="Search Product"></ion-searchbar>
+  <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+
+  <ion-text color="danger" *ngIf="errorMessage">
+    <p>{{ errorMessage }}</p>
+  </ion-text>
+
+  <ion-text *ngIf="!loading && !errorMessage && filteredProducts.length === 0">
+    <p style="text-align: center;">Product not found</p>
+
+  </ion-text>
+
   <ion-item>
     <ion-select label="Category" [(ngModel)]="selectedCategory" (ionChange)="searchProducts()">
       <ion-select-option value="">All Categories</ion-select-option>
@@ -30,7 +41,7 @@
         <ion-thumbnail slot="start">
           <img [src]="product.image || 'assets/icon/favicon.png'" [alt]="product.name">
         </ion-thumbnail>
-        <ion-label (click)="viewDetail(product.id)">
+        <ion-label>
           <h2>{{product.name}}</h2>
           <p>Category: {{ product.category }}</p>
           <p>Sell Price: Rp. {{product.sellingPrice}}</p>
@@ -39,6 +50,13 @@
         <ion-button slot="end" [routerLink]="['/product-form', product.id]">Edit</ion-button>
         <ion-button slot="end" fill="clear" [disabled]="product.stock === 0" (click)="addToCart(product)">
           <ion-icon name="cart" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" (click)="editProduct(product.id)">
+          <ion-icon name="create-outline"></ion-icon>
+          Edit
+        </ion-button>
+        <ion-button fill="clear" (click)="viewDetail(product.id)">
+          <ion-icon name="eye-outline" slot="icon-only"></ion-icon>
         </ion-button>
       </ion-item>
       <ion-item-options side="end">
