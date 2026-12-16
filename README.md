@@ -1,188 +1,90 @@
 # SIMOBILE
 
-SIMOBILE is a mobile cashier application prototype for **Toko Makmur Jaya**, developed using **Ionic Angular** for the Hybrid Mobile Programming Midterm Project.
+SIMOBILE is an Ionic and Angular point-of-sale application for Toko Makmur Jaya. Staff can manage products, record sales, review transactions and locate store branches.
 
-The application helps manage products, cart items, stock, checkout, and transaction history directly inside the application without requiring an external database or API.
+## 1. Installation
 
-## Team Members
+Install Node.js with npm, Git and the Ionic CLI. The project was built using Node.js 24.19.0. Git is optional if you use a downloaded ZIP.
 
-| NRP | Name | Main Contribution |
-|---|---|---|
-| 160924003 | Thierry Rafael Wiranaga | CartService, TransactionService, cart & checkout, transaction history/detail, transaction animations |
-| 160924007 | I Komang Aron Hendy Perkasa | Product detail, route parameter, add/edit product form and validation |
-| 160923014 | Liu Ya Umaya | Product catalog, ProductService, product search/filter, product list integration |
-| 160924008 | Precilia Angelyn Lim | Tabs & drawer navigation, dashboard, custom theme/dark mode, Profile, Settings, About, UI integration and documentation |
-
-## Technologies
-
-- Ionic Angular
-- TypeScript
-- HTML
-- SCSS
-- Capacitor
-
-## Implemented Features
-
-### 1. Navigation Structure
-- Four main tabs: **Dashboard, Products, Transactions, Profile**
-- Drawer/Side Menu containing **Settings, About, and Logout**
-
-### 2. Dashboard
-Displays:
-- Total products
-- Total transactions today
-- Best-selling product based on recorded transaction quantities
-
-### 3. Real-Time Product Search and Filter
-- Product search updates immediately while the user types using `ngModel`
-- No submit button is required
-- Products can also be filtered by category
-
-### 4. Product Details via Route Parameter
-- Product detail is opened using the product ID in the route
-- Displays product name, stock, purchase price, and selling price
-
-### 5. Property and Event Binding
-- Default image is displayed when a product image is unavailable
-- Add-to-cart button is disabled when stock is `0`
-- Cart actions use event binding
-- Cart quantity badge displays the current number of items
-
-### 6. Add and Edit Product Form
-- Uses Angular Reactive Forms
-- Validation includes:
-  - Product name is required
-  - Category is required
-  - Purchase price must be greater than 0
-  - Selling price must be greater than 0
-  - Stock cannot be negative
-- Validation messages are displayed for invalid fields
-- Supports adding and editing products
-
-### 7. Angular Services
-Application data logic is separated into services:
-- `ProductService`
-- `CartService`
-- `TransactionService`
-
-A `DashboardService` and theme service are also used for dashboard summary and theme state.
-
-### 8. Custom Theme and Dark Mode
-- Custom pink/pastel Ionic color palette
-- Light and dark mode toggle available from **Settings**
-- UI elements are manually styled using Ionic components and SCSS
-
-### 9. Animations
-- Add-to-cart feedback animation
-- Transaction-success animation after checkout
-- Swipe-to-delete interaction using `ion-item-sliding`
-
-### 10. Cart and Checkout
-- Add products to cart
-- Increase or decrease item quantity
-- Quantity cannot exceed available stock
-- Remove items from cart
-- Automatic total calculation
-- Confirm Transaction button
-- Product stock is reduced after successful checkout
-- Cart is cleared after the transaction is completed
-
-### 11. Transaction History
-- Displays previous transactions in the current application session
-- Shows transaction date/time, item count, and total
-- Each transaction can be opened to view complete item and subtotal details
-
-### Additional Features
-- Minimum 10 dummy products across multiple categories
-- Category filtering
-- Product add, edit, and delete actions
-- Empty cart state
-- Out-of-stock protection
-- Toast feedback when adding products to cart
-- About and Profile pages
-
-## Installation
-
-### Prerequisites
-
-Make sure the following are installed:
-
-- Node.js
-- npm
-- Git
-- Ionic CLI
-
-Install Ionic CLI globally if needed:
+Install the Ionic CLI once per computer.
 
 ```bash
 npm install -g @ionic/cli
 ```
 
-### Clone the Repository
+Clone the repository and open the project folder.
 
 ```bash
 git clone https://github.com/skibidiskrrt/SIMOBILE-Midterm.git
 cd SIMOBILE-Midterm
 ```
 
-### Install Dependencies
+If you downloaded the ZIP, extract it and open a terminal in the folder containing `package.json` and `ionic.config.json`. Skip the clone commands.
+
+Install the project dependencies from that folder.
 
 ```bash
 npm install
 ```
 
-## Run the Application
+### Backend connection
 
-Run the project using Ionic:
+The app uses a hosted PHP API for products and transactions. An internet connection is required for the first product download, product updates and checkout. No local PHP installation is necessary when the hosted API is available.
+
+If you use another server, update the product API URL in `src/app/services/product-service.ts` and the transaction API URL in both `src/environments/environment.ts` and `src/environments/environment.prod.ts`. Keep the trailing slash on the product URL only.
+
+## 2. Running the application
+
+### Development
 
 ```bash
 ionic serve
 ```
 
-The application will open in the browser. If it does not open automatically, use the local address displayed in the terminal.
+Open [http://localhost:8100](http://localhost:8100) if the browser does not open automatically. Press **Ctrl+C** in the terminal to stop the server.
 
-Alternatively, the Angular development server can be started with:
+### Production build and PWA
 
-```bash
-npm start
-```
-
-## Build the Application
+Run these commands from the project folder.
 
 ```bash
-ionic build
+ionic build --configuration production
+npx http-server www -p 8080 -c-1
 ```
 
-The generated web build is placed in the `www` directory.
+Open [http://localhost:8080](http://localhost:8080). For deployment, upload the contents of `www` to the HTTPS web root so that `index.html` is directly inside it. Rebuild and upload the new files after changing the application.
 
-## Main Project Structure
+### Checking offline access
 
-```text
-src/app/
-├── about/
-├── cart/
-├── dashboard/
-├── product/
-├── product-detail/
-├── product-form/
-├── profile/
-├── services/
-│   ├── cart-service.ts
-│   ├── product-service.ts
-│   └── transaction-service.ts
-├── settings/
-├── transaction/
-├── transaction-detail/
-├── app-routing.module.ts
-├── app.component.html
-├── dashboard.ts
-└── theme-mode.ts
-```
+1. While online, open **Products** and wait for the list to load.
+2. Go to **Dashboard**. In browser developer tools, select **Network → Offline**.
+3. Return to **Products** using the bottom navigation. The last saved list should appear with an offline notice.
+4. Restore **No throttling** and reopen **Products** to check that the list refreshes.
 
-## Data Storage
+Dexie stores the product list in IndexedDB for the current browser and site. To test reloading the app offline, use the production build and first confirm that the service worker is active under **Application → Service Workers**. The development server disables service worker registration.
 
-SIMOBILE currently stores products, cart data, and transactions locally in application services during runtime. No external database or API is required for this Midterm Project.
+## 3. Implemented features
 
-## Notes
+| Feature | Function |
+| --- | --- |
+| Dashboard | Displays the number of products and transactions, the best-selling product and the total number of units sold. |
+| Product management | Lists, adds, edits and deletes products. Product details include prices, category and stock. |
+| Search and filters | Finds products by name and filters the list by category. |
+| Product photos | Captures a photo or selects one from the gallery on supported devices. |
+| Shopping cart | Adds products, changes quantities, removes items and recalculates the total. |
+| Checkout | Records the customer name and optional phone number, submits the sale and updates stock. |
+| Transaction history | Lists previous sales and displays customer details, dates, items, quantities, prices and totals. |
+| Branch map | Shows store locations on an interactive Leaflet map. |
+| Navigation and appearance | Provides a splash screen, bottom tabs, a side menu, profile, settings, an About page and dark mode. |
+| Offline support | Caches the last downloaded product list, displays an offline notice and requests fresh data when connectivity returns. |
 
-This project was developed for the **Hybrid Mobile Programming Midterm Exam – Odd Semester 2026/2027** using the methods and materials covered in class.
+Offline access is limited to previously saved data. Recording sales and updating inventory require the server. Map tiles may also require an internet connection.
+
+## Team Members
+
+| Name | Student ID (NRP) |
+| --- | --- |
+| Liu Ya Umaya | 160923014 |
+| Precilia Angelyn Lim | 160924008 |
+| I Komang Aron Hendy Perkasa | 160924007 |
+| Thierry Rafael Wiranaga | 160924003 |
