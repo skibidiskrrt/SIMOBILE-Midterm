@@ -7,14 +7,25 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content *ngIf="transaction">
-  <ion-card>
+<ion-content>
+  <ion-progress-bar type="indeterminate" *ngIf="loading"></ion-progress-bar>
+  <ion-item color="danger" lines="none" *ngIf="errorMessage">
+    <ion-label class="ion-text-wrap">{{errorMessage}}</ion-label>
+    <ion-button slot="end" fill="outline" color="light" (click)="loadTransaction()">Retry</ion-button>
+  </ion-item>
+  <ion-card *ngIf="transaction">
     <ion-card-header>
       <ion-card-title>Transaction #{{transaction.id}}</ion-card-title>
       <ion-card-subtitle>{{transaction.date | date:'dd MMM yyyy, HH:mm'}}</ion-card-subtitle>
     </ion-card-header>
     <ion-card-content>
       <ion-list>
+        <ion-item>
+          <ion-label>
+            <h2>Customer</h2>
+            <p>{{transaction.customer.name}}<span *ngIf="transaction.customer.phone"> - {{transaction.customer.phone}}</span></p>
+          </ion-label>
+        </ion-item>
         <ion-item *ngFor="let item of transaction.items">
           <ion-label>
             <h2>{{item.name}}</h2>

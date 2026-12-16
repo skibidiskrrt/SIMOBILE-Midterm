@@ -11,6 +11,11 @@ import { TransactionService } from '../services/transaction-service';
 })
 export class CartPage {
 
+  customerName: string = '';
+  customerPhone: string = '';
+  loading: boolean = false;
+  errorMessage: string = '';
+
   constructor(
     public cartservice: CartService,
     private transactionservice: TransactionService,
@@ -24,22 +29,39 @@ export class CartPage {
     this.cdr.detectChanges();
   }
 
-  confirmTransaction() {
+  async confirmTransaction() {
     if (this.cartservice.items.length === 0) {
       return;
     }
-
-    // 1. save the transaction (snapshot of the cart)
-    this.transactionservice.add(this.cartservice.items, this.cartservice.getTotal());
-
-    // 2. reduce the stock of every purchased product
-    for (const item of this.cartservice.items) {
-      item.product.stock -= item.qty;
+    if (this.customerName.trim() === '') {
+      this.errorMessage = 'Please enter the customer name.';
+      return;
     }
 
-    // 3. empty the cart, then play the success animation
-    this.cartservice.clear();
-    this.playSuccessAnimation();
+    this.loading = true;
+    this.errorMessage = '';
+    try {
+      // 1. send the transaction (customer + items) to the server; the server also reduces the stock
+      await this.transactionservice.add(this.cartservice.items, {
+        name: this.customerName.trim(),
+        phone: this.customerPhone.trim()
+      });
+
+      // 2. empty the cart, then play the success animation
+      this.cartservice.clear();
+      this.customerName = '';
+      this.customerPhone = '';
+      this.loading = false;
+      this.cdr.detectChanges();
+      this.playSuccessAnimation();
+    } catch (error: any) {
+      this.loading = false;
+      // a server message (e.g. not enough stock) is an Error; a network failure is an HttpErrorResponse
+      this.errorMessage = error instanceof Error
+        ? error.message
+        : 'Transaction failed. Please check your internet connection and try again.';
+      this.cdr.detectChanges();
+    }
   }
 
   playSuccessAnimation() {

@@ -15,18 +15,15 @@
 </ion-header>
 
 <ion-content>
+  <ion-progress-bar type="indeterminate" *ngIf="loading"></ion-progress-bar>
+  <ion-item color="warning" lines="none" *ngIf="offlineMode">
+    <ion-label>Offline mode: showing the last saved product list.</ion-label>
+  </ion-item>
+  <ion-item color="danger" lines="none" *ngIf="errorMessage">
+    <ion-label class="ion-text-wrap">{{errorMessage}}</ion-label>
+    <ion-button slot="end" fill="outline" color="light" (click)="loadProducts()">Retry</ion-button>
+  </ion-item>
   <ion-searchbar [(ngModel)]="searchText" (ionInput)="searchProducts()" placeholder="Search Product"></ion-searchbar>
-  <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
-
-  <ion-text color="danger" *ngIf="errorMessage">
-    <p>{{ errorMessage }}</p>
-  </ion-text>
-
-  <ion-text *ngIf="!loading && !errorMessage && filteredProducts.length === 0">
-    <p style="text-align: center;">Product not found</p>
-
-  </ion-text>
-
   <ion-item>
     <ion-select label="Category" [(ngModel)]="selectedCategory" (ionChange)="searchProducts()">
       <ion-select-option value="">All Categories</ion-select-option>
@@ -35,13 +32,16 @@
       </ion-select-option>
     </ion-select>
   </ion-item>
+  <ion-text *ngIf="!loading && !errorMessage && filteredProducts.length === 0">
+    <p style="text-align: center;">Product not found</p>
+  </ion-text>
   <ion-list>
     <ion-item-sliding *ngFor="let product of filteredProducts">
       <ion-item>
         <ion-thumbnail slot="start">
           <img [src]="product.image || 'assets/icon/favicon.png'" [alt]="product.name">
         </ion-thumbnail>
-        <ion-label>
+        <ion-label (click)="viewDetail(product.id)">
           <h2>{{product.name}}</h2>
           <p>Category: {{ product.category }}</p>
           <p>Sell Price: Rp. {{product.sellingPrice}}</p>
@@ -50,13 +50,6 @@
         <ion-button slot="end" [routerLink]="['/product-form', product.id]">Edit</ion-button>
         <ion-button slot="end" fill="clear" [disabled]="product.stock === 0" (click)="addToCart(product)">
           <ion-icon name="cart" slot="icon-only"></ion-icon>
-        </ion-button>
-        <ion-button fill="clear" (click)="editProduct(product.id)">
-          <ion-icon name="create-outline"></ion-icon>
-          Edit
-        </ion-button>
-        <ion-button fill="clear" (click)="viewDetail(product.id)">
-          <ion-icon name="eye-outline" slot="icon-only"></ion-icon>
         </ion-button>
       </ion-item>
       <ion-item-options side="end">

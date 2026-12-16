@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DashboardService } from '../dashboard';
 import { ProductService } from '../services/product-service';
 import { TransactionService } from '../services/transaction-service';
@@ -14,8 +14,10 @@ export class DashboardPage implements OnInit {
   totalProducts: number = 0;
   totalTransactions: number = 0;
   bestSeller: string = '-';
+  errorMessage: string = '';
 
   constructor(
+    private cdr: ChangeDetectorRef,
     private dashboardservice: DashboardService,
     private productservice: ProductService,
     private transactionservice: TransactionService
@@ -29,22 +31,17 @@ export class DashboardPage implements OnInit {
     this.updateDashboard();
   }
 
-  updateDashboard() {
+  async updateDashboard() {
+    this.errorMessage = '';
+    try {
+      await this.productservice.load();
+      await this.transactionservice.load();
+    } catch {
+      this.errorMessage = 'Some data could not be loaded. Please check your internet connection.';
+    }
 
-    // product from API
-    this.productservice.getProducts().subscribe({
-      next: (data: any) => {
-        this.totalProducts = data.length;
-        this.dashboardservice.totalProducts = this.totalProducts;
-      },
-      error: (error: any) => {
-        console.log(error);
-      }
-    });
-
-    // transactions
+    this.totalProducts = this.productservice.products.length;
     this.totalTransactions = this.transactionservice.transactions.length;
-
     let sales: any = {};
 
     for (const transaction of this.transactionservice.transactions) {
@@ -70,7 +67,10 @@ export class DashboardPage implements OnInit {
 
     this.bestSeller = bestProduct;
 
+    this.dashboardservice.totalProducts = this.totalProducts;
     this.dashboardservice.totalTransactions = this.totalTransactions;
     this.dashboardservice.bestSeller = this.bestSeller;
+    this.cdr.detectChanges();
   }
+
 }

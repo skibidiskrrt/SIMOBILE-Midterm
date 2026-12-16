@@ -5,10 +5,15 @@
 </ion-header>
 
 <ion-content>
+  <ion-progress-bar type="indeterminate" *ngIf="loading"></ion-progress-bar>
+  <ion-item color="danger" lines="none" *ngIf="errorMessage">
+    <ion-label class="ion-text-wrap">{{errorMessage}}</ion-label>
+    <ion-button slot="end" fill="outline" color="light" (click)="loadTransactions()">Retry</ion-button>
+  </ion-item>
   <ion-list>
     <ion-item *ngFor="let t of transactionservice.transactions" button (click)="viewDetail(t.id)">
       <ion-label>
-        <h2>Transaction #{{t.id}}</h2>
+        <h2>Transaction #{{t.id}} - {{t.customer.name}}</h2>
         <p>{{t.date | date:'dd MMM yyyy, HH:mm'}}</p>
         <p>{{t.items.length}} item(s)</p>
       </ion-label>
@@ -16,7 +21,7 @@
     </ion-item>
   </ion-list>
 
-  <div class="ion-text-center ion-padding" *ngIf="transactionservice.transactions.length === 0">
+  <div class="ion-text-center ion-padding" *ngIf="!loading && !errorMessage && transactionservice.transactions.length === 0">
     <p>No transactions yet. Add products to the cart, then confirm the transaction.</p>
     <ion-button routerLink="/tabs/products">Go to Products</ion-button>
   </div>

@@ -8,6 +8,9 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-item color="danger" lines="none" *ngIf="errorMessage">
+    <ion-label class="ion-text-wrap">{{errorMessage}}</ion-label>
+  </ion-item>
   <ion-card color="secondary">
     <ion-card-header>
       <ion-card-title>Total Products</ion-card-title>
@@ -31,4 +34,4 @@
       <ion-title size="large">dashboard</ion-title>
     </ion-toolbar>
   </ion-header>
-</ion-content>
+</ion-content>
