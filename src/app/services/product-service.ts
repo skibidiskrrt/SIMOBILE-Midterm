@@ -3,14 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Product } from '../models';
-import { OfflineDbService } from './offline-db-service';
+import { Dexieservice } from '../dexieservice';
 import { CartService } from './cart-service';
 
 // NOTE: only GET (+ IndexedDB cache) is implemented here. Yaya adds POST / PUT / DELETE.
 @Service()
 export class ProductService {
     private http = inject(HttpClient);
-    private offlineDb = inject(OfflineDbService);
+    private dexie = inject(Dexieservice);
     private cartservice = inject(CartService);
 
     products: Product[] = [];
@@ -38,9 +38,9 @@ export class ProductService {
                 image: p.image ?? ''
             }));
             this.fromCache = false;
-            await this.offlineDb.saveProducts(this.products);
+            await this.dexie.saveProducts(this.products);
         } catch (error) {
-            const cached = await this.offlineDb.getProducts();
+            const cached = await this.dexie.getProducts();
             if (cached.length === 0) {
                 throw error;
             }

@@ -56,8 +56,10 @@ export class CartPage {
       this.playSuccessAnimation();
     } catch (error: any) {
       this.loading = false;
-      this.errorMessage = error?.error?.message
-        ?? 'Transaction failed. Please check your internet connection and try again.';
+      // a server message (e.g. not enough stock) is an Error; a network failure is an HttpErrorResponse
+      this.errorMessage = error instanceof Error
+        ? error.message
+        : 'Transaction failed. Please check your internet connection and try again.';
       this.cdr.detectChanges();
     }
   }
