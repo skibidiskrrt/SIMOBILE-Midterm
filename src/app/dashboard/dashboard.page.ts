@@ -14,6 +14,7 @@ export class DashboardPage implements OnInit {
   totalProducts: number = 0;
   totalTransactions: number = 0;
   bestSeller: string = '-';
+  totalQuantity: number = 0;
 
   constructor(
     private dashboardservice: DashboardService,
@@ -33,11 +34,14 @@ export class DashboardPage implements OnInit {
 
     this.totalProducts = this.productservice.products.length;
     this.totalTransactions = this.transactionservice.transactions.length;
+    this.totalQuantity = 0;
+   
     let sales: any = {};
 
     for (const transaction of this.transactionservice.transactions) {
       for (const item of transaction.items) {
 
+        this.totalQuantity += item.qty;
         if (!sales[item.name]) {
           sales[item.name] = 0;
         }
@@ -61,6 +65,7 @@ export class DashboardPage implements OnInit {
     this.dashboardservice.totalProducts = this.totalProducts;
     this.dashboardservice.totalTransactions = this.totalTransactions;
     this.dashboardservice.bestSeller = this.bestSeller;
+    this.dashboardservice.totalQuantity = this.totalQuantity;
   }
 
 }
