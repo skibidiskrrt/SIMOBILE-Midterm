@@ -1,4 +1,14 @@
-<ion-app [ngStyle]="{'--ion-background-color': thememodeservice.backgroundColor, '--ion-text-color': thememodeservice.textColor, '--ion-item-background': thememodeservice.itemColor}">
+<ion-app
+  [ngStyle]="{'--ion-background-color': thememodeservice.backgroundColor, '--ion-text-color': thememodeservice.textColor, '--ion-item-background': thememodeservice.itemColor}">
+  <div class="splash-screen" *ngIf="showSplash">
+    <img src="icons/icon-192x192.png" alt="SIMOBILE Logo">
+
+    <h1>SIMOBILE</h1>
+    <p>Toko Makmur Jaya</p>
+
+    <ion-spinner name="crescent"></ion-spinner>
+    <span>Loading...</span>
+  </div>
   <ion-menu auto-hide="true" contentId="main-content">
     <ion-header>
       <ion-toolbar>
@@ -17,6 +27,12 @@
           <ion-item routerLink="/about">
             <ion-icon name="information-circle" slot="start"></ion-icon>
             <ion-label>About</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+        <ion-menu-toggle>
+          <ion-item routerLink="/branches">
+            <ion-icon name="location-outline" slot="start"></ion-icon>
+            <ion-label>Store Branches</ion-label>
           </ion-item>
         </ion-menu-toggle>
         <ion-menu-toggle>

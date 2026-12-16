@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { DashboardService } from '../dashboard';
 import { ProductService } from '../services/product-service';
 import { TransactionService } from '../services/transaction-service';
@@ -9,11 +9,12 @@ import { TransactionService } from '../services/transaction-service';
   styleUrls: ['./dashboard.page.scss'],
   standalone: false,
 })
-export class DashboardPage implements OnInit {
+export class DashboardPage {
 
   totalProducts: number = 0;
   totalTransactions: number = 0;
   bestSeller: string = '-';
+  totalQuantity: number = 0;
   errorMessage: string = '';
 
   constructor(
@@ -22,10 +23,6 @@ export class DashboardPage implements OnInit {
     private productservice: ProductService,
     private transactionservice: TransactionService
   ) { }
-
-  ngOnInit() {
-    this.updateDashboard();
-  }
 
   ionViewWillEnter() {
     this.updateDashboard();
@@ -42,16 +39,19 @@ export class DashboardPage implements OnInit {
 
     this.totalProducts = this.productservice.products.length;
     this.totalTransactions = this.transactionservice.transactions.length;
-    let sales: any = {};
+    this.totalQuantity = 0;
+    const sales: Record<string, number> = Object.create(null);
 
     for (const transaction of this.transactionservice.transactions) {
       for (const item of transaction.items) {
 
+        const quantity = Number(item.qty);
+        this.totalQuantity += quantity;
         if (!sales[item.name]) {
           sales[item.name] = 0;
         }
 
-        sales[item.name] += item.qty;
+        sales[item.name] += quantity;
       }
     }
 
@@ -70,6 +70,7 @@ export class DashboardPage implements OnInit {
     this.dashboardservice.totalProducts = this.totalProducts;
     this.dashboardservice.totalTransactions = this.totalTransactions;
     this.dashboardservice.bestSeller = this.bestSeller;
+    this.dashboardservice.totalQuantity = this.totalQuantity;
     this.cdr.detectChanges();
   }
 
