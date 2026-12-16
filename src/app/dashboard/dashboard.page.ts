@@ -31,8 +31,20 @@ export class DashboardPage implements OnInit {
 
   updateDashboard() {
 
-    this.totalProducts = this.productservice.products.length;
+    // product from API
+    this.productservice.getProducts().subscribe({
+      next: (data: any) => {
+        this.totalProducts = data.length;
+        this.dashboardservice.totalProducts = this.totalProducts;
+      },
+      error: (error: any) => {
+        console.log(error);
+      }
+    });
+
+    // transactions
     this.totalTransactions = this.transactionservice.transactions.length;
+
     let sales: any = {};
 
     for (const transaction of this.transactionservice.transactions) {
@@ -58,9 +70,7 @@ export class DashboardPage implements OnInit {
 
     this.bestSeller = bestProduct;
 
-    this.dashboardservice.totalProducts = this.totalProducts;
     this.dashboardservice.totalTransactions = this.totalTransactions;
     this.dashboardservice.bestSeller = this.bestSeller;
   }
-
 }

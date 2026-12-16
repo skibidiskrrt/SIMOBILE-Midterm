@@ -1,8 +1,14 @@
-import { Service } from '@angular/core';
+import { HttpClient, HttpHeaders  } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
 @Service() 
 export class ProductService {
-    products: any[] = [
+
+  private readonly http = inject(HttpClient);
+
+  apiUrl = 'https://ubaya.fun/hybrid/160923014/simobile-api/';
+   /* products: any[] = [
         {
   id: 1,
   name: 'Indomie Goreng',
@@ -83,9 +89,75 @@ export class ProductService {
   stock: 16,
   image: 'https://d2qjkwm11akmwu.cloudfront.net/products/396145_7-8-2023_13-57-27.webp'
 }
-    ];
+    ];*/
 
     constructor(){
 
     }
+
+    addProduct(name: string, category: string, purchasePrice: number,
+    sellingPrice: number, stock: number, image: string): Observable<any>  {
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded'
+    });
+
+    const body = new URLSearchParams();
+    body.set('name', name);
+    body.set('category', category);
+    body.set('purchasePrice', purchasePrice.toString());
+    body.set('sellingPrice', sellingPrice.toString());
+    body.set('stock', stock.toString());
+    body.set('image', image);
+
+    return this.http.post(
+      this.apiUrl + 'add_product.php',
+      body.toString(),
+      { headers }
+    );
+  }
+
+  updateProduct(id: number, name: string, category: string,
+    purchasePrice: number, sellingPrice: number,
+    stock: number, image: string): Observable<any>  {
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded'
+    });
+
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+    body.set('name', name);
+    body.set('category', category);
+    body.set('purchasePrice', purchasePrice.toString());
+    body.set('sellingPrice', sellingPrice.toString());
+    body.set('stock', stock.toString());
+    body.set('image', image);
+
+    return this.http.post(
+      this.apiUrl + 'update_product.php',
+      body.toString(),
+      { headers }
+    );
+  }
+
+  deleteProduct(id: number): Observable<any>  {
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded'
+    });
+
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+
+    return this.http.post(
+      this.apiUrl + 'delete_product.php',
+      body.toString(),
+      { headers }
+    );
+  }
+
+    getProducts(): Observable<any> {
+    return this.http.get(this.apiUrl + 'products.php');
+  }
 }

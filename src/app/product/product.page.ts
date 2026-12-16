@@ -1,9 +1,9 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { AnimationController, ToastController } from '@ionic/angular/lazy';
+import { AnimationController, ToastController } from '@ionic/angular';
+
 import { ProductService } from '../services/product-service';
 import { CartService } from '../services/cart-service';
-
 
 @Component({
   selector: 'app-product',
@@ -17,36 +17,72 @@ export class ProductPage implements OnInit {
   filteredProducts: any[] = [];
   searchText: string = '';
 
+  loading: boolean = false;
+  errorMessage: string = '';
+
   constructor(
     private productservice: ProductService,
-    private router: Router,
+    private cdr: ChangeDetectorRef,
     public cartservice: CartService,
+    private router: Router,
     private animationCtrl: AnimationController,
-    private toastCtrl: ToastController,
-    private cdr: ChangeDetectorRef
+    private toastCtrl: ToastController
+
   ) { }
 
-  // the app has no zone.js, so a re-entered (cached) page must refresh itself
+  ngOnInit() {
+    
+  }
   ionViewWillEnter() {
-    this.cdr.detectChanges();
+    this.loadProducts();
   }
 
-  ngOnInit() {
-    this.products = this.productservice.products;
-    this.filteredProducts = this.products;
+  loadProducts() {
+    this.loading = true;
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+
+    this.productservice.getProducts().subscribe({
+      next: (data: any) => {
+        this.products = data;
+        this.filteredProducts = this.products;
+        this.loading = false;
+
+        this.cdr.detectChanges();
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.errorMessage = 'Failed to load products';
+        this.loading = false;
+
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   deleteProduct(id: number) {
-    this.productservice.products =
-      this.productservice.products.filter(product => product.id !== id);
-
-    this.filteredProducts = this.productservice.products;
+    this.productservice.deleteProduct(id).subscribe({
+      next: (response: any) => {
+        if (response.result === 'success') {
+          this.loadProducts();
+        } else {
+          this.errorMessage = response.message;
+        }
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.errorMessage = 'Failed to delete product';
+      }
+    });
   }
 
   searchProducts() {
     this.filteredProducts = this.products.filter(product =>
       product.name.toLowerCase().includes(this.searchText.toLowerCase())
     );
+  }
+  editProduct(id: number) {
+    this.router.navigate(['/product-form', id]);
   }
 
   viewDetail(id: number) {
@@ -55,19 +91,24 @@ export class ProductPage implements OnInit {
 
   async addToCart(product: any) {
     if (this.cartservice.add(product)) {
-      // feedback animation: the cart button pops
+
       const cartButton = document.querySelector('#cartButton') as HTMLElement;
-      this.animationCtrl
-        .create()
-        .addElement(cartButton)
-        .duration(600)
-        .keyframes([
-          { offset: 0, transform: 'scale(1)' },
-          { offset: 0.5, transform: 'scale(1.8)' },
-          { offset: 1, transform: 'scale(1)' },
-        ])
-        .play();
+
+      if (cartButton) {
+        this.animationCtrl
+          .create()
+          .addElement(cartButton)
+          .duration(600)
+          .keyframes([
+            { offset: 0, transform: 'scale(1)' },
+            { offset: 0.5, transform: 'scale(1.8)' },
+            { offset: 1, transform: 'scale(1)' },
+          ])
+          .play();
+      }
+
       this.showToast(product.name + ' added to cart', true);
+
     } else {
       this.showToast('No more stock for ' + product.name, false);
     }
@@ -78,9 +119,16 @@ export class ProductPage implements OnInit {
       message: message,
       duration: 1500,
       position: 'bottom',
-      buttons: withCartButton ? [{ text: 'View Cart', handler: () => { this.router.navigate(['/cart']); } }] : []
+      buttons: withCartButton
+        ? [{
+          text: 'View Cart',
+          handler: () => {
+            this.router.navigate(['/cart']);
+          }
+        }]
+        : []
     });
+
     await toast.present();
   }
-
 }
