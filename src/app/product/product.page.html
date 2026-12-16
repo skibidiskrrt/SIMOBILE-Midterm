@@ -32,6 +32,9 @@
       </ion-select-option>
     </ion-select>
   </ion-item>
+  <ion-text *ngIf="!loading && !errorMessage && filteredProducts.length === 0">
+    <p style="text-align: center;">Product not found</p>
+  </ion-text>
   <ion-list>
     <ion-item-sliding *ngFor="let product of filteredProducts">
       <ion-item>
@@ -56,4 +59,4 @@
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
-</ion-content>
+</ion-content>

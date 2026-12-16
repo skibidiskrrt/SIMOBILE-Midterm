@@ -57,7 +57,7 @@ const routes: Routes = [
     loadChildren: () => import('./product-detail/product-detail.module').then(m => m.ProductDetailPageModule)
   },
   {
-    path: 'product-form',
+    path: 'product-form/:id',
     loadChildren: () => import('./product-form/product-form.module').then(m => m.ProductFormPageModule)
   },
 

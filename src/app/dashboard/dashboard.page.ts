@@ -73,4 +73,4 @@ export class DashboardPage implements OnInit {
     this.cdr.detectChanges();
   }
 
-}
+}
