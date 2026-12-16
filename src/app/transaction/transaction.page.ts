@@ -17,23 +17,7 @@ export class TransactionPage {
   ) { }
 
   // the app has no zone.js, so a re-entered (cached) page must refresh itself
-  loading: boolean = false;
-  errorMessage: string = '';
-
   ionViewWillEnter() {
-    this.loadTransactions();
-  }
-
-  async loadTransactions() {
-    this.loading = true;
-    this.errorMessage = '';
-    this.cdr.detectChanges();
-    try {
-      await this.transactionservice.load();
-    } catch {
-      this.errorMessage = 'Failed to load transactions. Please check your internet connection and try again.';
-    }
-    this.loading = false;
     this.cdr.detectChanges();
   }
 

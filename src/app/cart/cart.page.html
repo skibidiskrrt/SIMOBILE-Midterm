@@ -9,12 +9,6 @@
 
 <ion-content>
   <ion-list>
-    <ion-item>
-      <ion-input label="Customer name" labelPlacement="stacked" [(ngModel)]="customerName" placeholder="Required"></ion-input>
-    </ion-item>
-    <ion-item>
-      <ion-input label="Phone (optional)" labelPlacement="stacked" type="tel" [(ngModel)]="customerPhone"></ion-input>
-    </ion-item>
     <ion-item *ngFor="let item of cartservice.items">
       <ion-thumbnail slot="start">
         <img [src]="item.product.image || 'assets/icon/favicon.png'" [alt]="item.product.name">
@@ -25,7 +19,7 @@
         <div class="qty">
           <ion-button size="small" (click)="cartservice.decrease(item)">-</ion-button>
           <span>{{item.qty}}</span>
-          <ion-button size="small" [disabled]="item.qty >= 5" (click)="cartservice.increase(item)">+</ion-button>
+          <ion-button size="small" [disabled]="item.qty >= item.product.stock" (click)="cartservice.increase(item)">+</ion-button>
           <ion-button size="small" color="danger" (click)="cartservice.remove(item)">
             <ion-icon name="trash" slot="icon-only"></ion-icon>
           </ion-button>
@@ -44,10 +38,8 @@
   <ion-toolbar>
     <div class="ion-padding-horizontal">
       <h3 class="total">Total: Rp. {{cartservice.getTotal()}}</h3>
-      <ion-text color="danger" *ngIf="errorMessage"><p>{{errorMessage}}</p></ion-text>
-      <ion-button expand="block" color="success" [disabled]="cartservice.items.length === 0 || loading" (click)="confirmTransaction()">
-        <ion-spinner name="crescent" *ngIf="loading"></ion-spinner>
-        <span *ngIf="!loading">Confirm Transaction</span>
+      <ion-button expand="block" color="success" [disabled]="cartservice.items.length === 0" (click)="confirmTransaction()">
+        Confirm Transaction
       </ion-button>
     </div>
   </ion-toolbar>

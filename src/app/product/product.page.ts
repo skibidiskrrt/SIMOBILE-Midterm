@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { AnimationController, ToastController } from '@ionic/angular/lazy';
-import { Product } from '../models';
+import { AnimationController, ToastController } from '@ionic/angular';
+
 import { ProductService } from '../services/product-service';
 import { CartService } from '../services/cart-service';
 
@@ -13,14 +13,14 @@ import { CartService } from '../services/cart-service';
 })
 export class ProductPage implements OnInit {
 
-  products: Product[] = [];
-  filteredProducts: Product[] = [];
-  loading: boolean = false;
-  errorMessage: string = '';
-  offlineMode: boolean = false;
+  products: any[] = [];
+  filteredProducts: any[] = [];
   searchText: string = '';
   selectedCategory: string = '';
   categories: string[] = ['Food', 'Drink', 'Snack', 'Grocery', 'Personal Care'];
+
+  loading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private productservice: ProductService,
@@ -29,43 +29,42 @@ export class ProductPage implements OnInit {
     private router: Router,
     private animationCtrl: AnimationController,
     private toastCtrl: ToastController
+
   ) { }
 
   ngOnInit() {
-    // automatic sync: refresh the list when the connection comes back
-    this.productservice.synced.subscribe(() => this.showProducts());
+    
   }
-
   ionViewWillEnter() {
     this.loadProducts();
   }
 
-  async loadProducts() {
+  loadProducts() {
     this.loading = true;
     this.errorMessage = '';
     this.cdr.detectChanges();
 
-    try {
-      await this.productservice.load();
-      this.showProducts();
-    } catch {
-      this.errorMessage = 'Failed to load products. Please check your internet connection and try again.';
-    }
+    this.productservice.getProducts().subscribe({
+      next: (data: any) => {
+        this.products = data;
+        this.filteredProducts = this.products;
+        
+        this.categories = Array.from(
+           new Set(this.products.map(product => product.category))
+        );
+        this.searchProducts();
+        this.loading = false;
 
-    this.loading = false;
-    this.cdr.detectChanges();
-  }
+        this.cdr.detectChanges();
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.errorMessage = 'Failed to load products';
+        this.loading = false;
 
-  showProducts() {
-    this.products = this.productservice.products;
-    this.offlineMode = this.productservice.fromCache;
-
-    this.categories = Array.from(
-      new Set(this.products.map(product => product.category))
-    );
-
-    this.searchProducts();
-    this.cdr.detectChanges();
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   deleteProduct(id: number) {
@@ -101,7 +100,6 @@ export class ProductPage implements OnInit {
       }
     }
   }
-
   editProduct(id: number) {
     this.router.navigate(['/product-form', id]);
   }
@@ -110,7 +108,7 @@ export class ProductPage implements OnInit {
     this.router.navigate(['/product-detail', id]);
   }
 
-  async addToCart(product: Product) {
+  async addToCart(product: any) {
     if (this.cartservice.add(product)) {
 
       const cartButton = document.querySelector('#cartButton') as HTMLElement;
