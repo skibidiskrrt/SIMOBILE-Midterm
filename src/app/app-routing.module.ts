@@ -57,9 +57,10 @@ const routes: Routes = [
     loadChildren: () => import('./product-detail/product-detail.module').then(m => m.ProductDetailPageModule)
   },
   {
-    path: 'product-form',
+    path: 'product-form/:id',
     loadChildren: () => import('./product-form/product-form.module').then(m => m.ProductFormPageModule)
-  },  {
+  },
+  {
     path: 'branches',
     loadChildren: () => import('./branches/branches.module').then( m => m.BranchesPageModule)
   },
@@ -67,18 +68,6 @@ const routes: Routes = [
     path: 'offline',
     loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
   },
-
-
-
-  /* {
-     path: 'product',
-     loadChildren: () => import('./product/product.module').then( m => m.ProductPageModule)
-   },
-   {
-     path: 'product',
-     loadChildren: () => import('./product/product.module').then( m => m.ProductPageModule)
-   }*/
-
 ];
 
 @NgModule({

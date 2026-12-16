@@ -1,16 +1,47 @@
 import { Service } from '@angular/core';
+import { CartItem, Product } from '../models';
 
 @Service()
 export class CartService {
-    // each item: { product: <product object from ProductService>, qty: number }
-    items: any[] = [];
+    private readonly KEY = 'simobile_cart';
+
+    // each item: { product, qty } - restored from Local Storage so the cart survives closing the app
+    items: CartItem[] = this.restore();
 
     constructor() {
 
     }
 
+    private restore(): CartItem[] {
+        try {
+            const saved = localStorage.getItem(this.KEY);
+            return saved ? JSON.parse(saved) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    private save() {
+        try {
+            localStorage.setItem(this.KEY, JSON.stringify(this.items));
+        } catch { }
+    }
+
+    // refreshes the stored products with the newest data (price / stock) and drops the ones that are gone
+    syncWithProducts(products: Product[]) {
+        const updated: CartItem[] = [];
+        for (const item of this.items) {
+            const product = products.find(p => p.id === item.product.id);
+            if (product && product.stock > 0) {
+                updated.push({ product: product, qty: Math.min(item.qty, product.stock) });
+            }
+        }
+        this.items = updated;
+        this.save();
+    }
+
     // returns false if the product cannot be added (out of stock / all stock already in cart)
-    add(product: any): boolean {
+    add(product: Product): boolean {
         const item = this.items.find(i => i.product.id === product.id);
 
         if (item) {
@@ -24,25 +55,29 @@ export class CartService {
             }
             this.items.push({ product: product, qty: 1 });
         }
+        this.save();
         return true;
     }
 
-    increase(item: any) {
+    increase(item: CartItem) {
         if (item.qty < item.product.stock) {
             item.qty++;
+            this.save();
         }
     }
 
-    decrease(item: any) {
+    decrease(item: CartItem) {
         if (item.qty > 1) {
             item.qty--;
+            this.save();
         } else {
             this.remove(item);
         }
     }
 
-    remove(item: any) {
+    remove(item: CartItem) {
         this.items = this.items.filter(i => i !== item);
+        this.save();
     }
 
     // total quantity of all items (used by the cart badge)
@@ -64,5 +99,6 @@ export class CartService {
 
     clear() {
         this.items = [];
+        this.save();
     }
 }

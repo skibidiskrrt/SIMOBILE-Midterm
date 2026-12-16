@@ -1,6 +1,8 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { ThemeMode} from './theme-mode';
-import {Router} from '@angular/router';
+import { ThemeMode } from './theme-mode';
+import { Router } from '@angular/router';
+
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
   selector: 'app-root',
@@ -12,7 +14,9 @@ export class AppComponent implements OnInit {
 
   showSplash: boolean = true;
 
-  constructor(public thememodeservice: ThemeMode, private router: Router, private cdr: ChangeDetectorRef) {}
+  constructor(public thememodeservice: ThemeMode, private router: Router, private cdr: ChangeDetectorRef) {
+    defineCustomElements(window);
+  }
 
   ngOnInit() {
     setTimeout(() => {
@@ -26,7 +30,7 @@ export class AppComponent implements OnInit {
     }, 1500);
   }
 
-  logout(){
+  logout() {
     this.router.navigate(['/tabs/profile']);
   }
 }

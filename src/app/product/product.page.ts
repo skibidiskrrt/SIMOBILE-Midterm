@@ -1,9 +1,9 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { AnimationController, ToastController } from '@ionic/angular/lazy';
+import { Product } from '../models';
 import { ProductService } from '../services/product-service';
 import { CartService } from '../services/cart-service';
-
 
 @Component({
   selector: 'app-product',
@@ -13,39 +13,75 @@ import { CartService } from '../services/cart-service';
 })
 export class ProductPage implements OnInit {
 
-  products: any[] = [];
-  filteredProducts: any[] = [];
+  products: Product[] = [];
+  filteredProducts: Product[] = [];
+  loading: boolean = false;
+  errorMessage: string = '';
+  offlineMode: boolean = false;
   searchText: string = '';
   selectedCategory: string = '';
   categories: string[] = ['Food', 'Drink', 'Snack', 'Grocery', 'Personal Care'];
 
   constructor(
     private productservice: ProductService,
-    private router: Router,
+    private cdr: ChangeDetectorRef,
     public cartservice: CartService,
+    private router: Router,
     private animationCtrl: AnimationController,
-    private toastCtrl: ToastController,
-    private cdr: ChangeDetectorRef
+    private toastCtrl: ToastController
   ) { }
 
-  // the app has no zone.js, so a re-entered (cached) page must refresh itself
+  ngOnInit() {
+    // automatic sync: refresh the list when the connection comes back
+    this.productservice.synced.subscribe(() => this.showProducts());
+  }
+
   ionViewWillEnter() {
+    this.loadProducts();
+  }
+
+  async loadProducts() {
+    this.loading = true;
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+
+    try {
+      await this.productservice.load();
+      this.showProducts();
+    } catch {
+      this.errorMessage = 'Failed to load products. Please check your internet connection and try again.';
+    }
+
+    this.loading = false;
     this.cdr.detectChanges();
   }
 
-  ngOnInit() {
+  showProducts() {
     this.products = this.productservice.products;
-    this.filteredProducts = this.products;
+    this.offlineMode = this.productservice.fromCache;
+
     this.categories = Array.from(
       new Set(this.products.map(product => product.category))
     );
+
+    this.searchProducts();
+    this.cdr.detectChanges();
   }
 
   deleteProduct(id: number) {
-    this.productservice.products =
-      this.productservice.products.filter(product => product.id !== id);
-
-    this.filteredProducts = this.productservice.products;
+    this.productservice.deleteProduct(id).subscribe({
+      next: (response: any) => {
+        if (response.result === 'success') {
+          this.loadProducts();
+        } else {
+          this.errorMessage = response.message;
+        }
+      },
+      error: (error: any) => {
+        console.log(error);
+        this.errorMessage = 'Failed to delete product';
+      }
+    });
   }
 
   searchProducts() {
@@ -66,25 +102,34 @@ export class ProductPage implements OnInit {
     }
   }
 
+  editProduct(id: number) {
+    this.router.navigate(['/product-form', id]);
+  }
+
   viewDetail(id: number) {
     this.router.navigate(['/product-detail', id]);
   }
 
-  async addToCart(product: any) {
+  async addToCart(product: Product) {
     if (this.cartservice.add(product)) {
-      // feedback animation: the cart button pops
+
       const cartButton = document.querySelector('#cartButton') as HTMLElement;
-      this.animationCtrl
-        .create()
-        .addElement(cartButton)
-        .duration(600)
-        .keyframes([
-          { offset: 0, transform: 'scale(1)' },
-          { offset: 0.5, transform: 'scale(1.8)' },
-          { offset: 1, transform: 'scale(1)' },
-        ])
-        .play();
+
+      if (cartButton) {
+        this.animationCtrl
+          .create()
+          .addElement(cartButton)
+          .duration(600)
+          .keyframes([
+            { offset: 0, transform: 'scale(1)' },
+            { offset: 0.5, transform: 'scale(1.8)' },
+            { offset: 1, transform: 'scale(1)' },
+          ])
+          .play();
+      }
+
       this.showToast(product.name + ' added to cart', true);
+
     } else {
       this.showToast('No more stock for ' + product.name, false);
     }
@@ -95,9 +140,16 @@ export class ProductPage implements OnInit {
       message: message,
       duration: 1500,
       position: 'bottom',
-      buttons: withCartButton ? [{ text: 'View Cart', handler: () => { this.router.navigate(['/cart']); } }] : []
+      buttons: withCartButton
+        ? [{
+          text: 'View Cart',
+          handler: () => {
+            this.router.navigate(['/cart']);
+          }
+        }]
+        : []
     });
+
     await toast.present();
   }
-
 }

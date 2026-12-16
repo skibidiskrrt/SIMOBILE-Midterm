@@ -15,6 +15,14 @@
 </ion-header>
 
 <ion-content>
+  <ion-progress-bar type="indeterminate" *ngIf="loading"></ion-progress-bar>
+  <ion-item color="warning" lines="none" *ngIf="offlineMode">
+    <ion-label>Offline mode: showing the last saved product list.</ion-label>
+  </ion-item>
+  <ion-item color="danger" lines="none" *ngIf="errorMessage">
+    <ion-label class="ion-text-wrap">{{errorMessage}}</ion-label>
+    <ion-button slot="end" fill="outline" color="light" (click)="loadProducts()">Retry</ion-button>
+  </ion-item>
   <ion-searchbar [(ngModel)]="searchText" (ionInput)="searchProducts()" placeholder="Search Product"></ion-searchbar>
   <ion-item>
     <ion-select label="Category" [(ngModel)]="selectedCategory" (ionChange)="searchProducts()">
@@ -24,6 +32,9 @@
       </ion-select-option>
     </ion-select>
   </ion-item>
+  <ion-text *ngIf="!loading && !errorMessage && filteredProducts.length === 0">
+    <p style="text-align: center;">Product not found</p>
+  </ion-text>
   <ion-list>
     <ion-item-sliding *ngFor="let product of filteredProducts">
       <ion-item>
