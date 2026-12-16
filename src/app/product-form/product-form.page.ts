@@ -27,7 +27,7 @@ export class ProductFormPage implements OnInit {
 
     this.productForm = this.fb.group({
       name: ['', Validators.required],
-      category: [''],
+      category: ['', Validators.required],
       purchasePrice: [0, [Validators.required, Validators.min(1)]],
       sellingPrice: [0, [Validators.required, Validators.min(1)]],
       stock: [0, [Validators.required, Validators.min(0)]],
